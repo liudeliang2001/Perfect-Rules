@@ -892,6 +892,32 @@ const main = (config) => {
     "MATCH,一键代理"
   ];
   // ================================================================
+  // 30.5 Tailscale home access (optional)
+  // Fill in your own auth-key below (Tailscale admin -> Settings -> Keys).
+  // NEVER commit a real key to a public repo. While the placeholder is
+  // unchanged, the node and its rules are skipped entirely.
+  // ================================================================
+  const tailscaleAuthKey = "tskey-auth-xxxx";
+  if (tailscaleAuthKey && !tailscaleAuthKey.endsWith("xxxx")) {
+    config["proxies"] = config["proxies"] || [];
+    config["proxies"].push({
+      name: "Tailscale-Home",
+      type: "tailscale",
+      hostname: "iphone-clash",
+      "auth-key": tailscaleAuthKey,
+      "control-url": "https://controlplane.tailscale.com",
+      ephemeral: false,
+      udp: true,
+      "accept-routes": true,
+      "ip-version": "ipv4-prefer"
+    });
+    config["rules"] = config["rules"] || [];
+    config["rules"].unshift(
+      "IP-CIDR,192.168.88.0/24,Tailscale-Home,no-resolve",
+      "IP-CIDR,100.64.0.0/10,Tailscale-Home,no-resolve"
+    );
+  }
+  // ================================================================
   // 31. Return generated config
   // ================================================================
   return config;
