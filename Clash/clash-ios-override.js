@@ -892,40 +892,9 @@ const main = (config) => {
     "MATCH,一键代理"
   ];
   // ================================================================
-  // 30.5 Tailscale home access (optional)
-  // Fill in your own auth-key below (Tailscale admin -> Settings -> Keys).
-  // NEVER commit a real key to a public repo. While the placeholder is
-  // unchanged, the node and its rules are skipped entirely.
+  // 30.5 Tailscale Homelab node lives in the app-wide (global) override
+  // script, so updating this profile script never touches the auth-key.
   // ================================================================
-  const tailscaleAuthKey = "tskey-auth-xxxx";
-  if (tailscaleAuthKey && !tailscaleAuthKey.endsWith("xxxx")) {
-    config["proxies"] = config["proxies"] || [];
-    config["proxies"].push({
-      name: "Tailscale-Home",
-      type: "tailscale",
-      hostname: "iphone-clash",
-      "auth-key": tailscaleAuthKey,
-      "control-url": "https://controlplane.tailscale.com",
-      ephemeral: false,
-      udp: true,
-      "accept-routes": true,
-      "ip-version": "ipv4-prefer"
-    });
-    // Put the node into its own group so it does not sit ungrouped;
-    // DIRECT stays as fallback for when at home on Wi-Fi.
-    config["proxy-groups"] = config["proxy-groups"] || [];
-    config["proxy-groups"].unshift({
-      name: "Homelab",
-      type: "select",
-      icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
-      proxies: ["Tailscale-Home", "DIRECT"]
-    });
-    config["rules"] = config["rules"] || [];
-    config["rules"].unshift(
-      "IP-CIDR,192.168.88.0/24,Homelab,no-resolve",
-      "IP-CIDR,100.64.0.0/10,Homelab,no-resolve"
-    );
-  }
   // ================================================================
   // 31. Return generated config
   // ================================================================
