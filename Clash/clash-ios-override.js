@@ -911,10 +911,18 @@ const main = (config) => {
       "accept-routes": true,
       "ip-version": "ipv4-prefer"
     });
+    // Put the node into its own group so it does not sit ungrouped;
+    // DIRECT stays as fallback for when at home on Wi-Fi.
+    config["proxy-groups"] = config["proxy-groups"] || [];
+    config["proxy-groups"].unshift({
+      name: "🏠 回家",
+      type: "select",
+      proxies: ["Tailscale-Home", "DIRECT"]
+    });
     config["rules"] = config["rules"] || [];
     config["rules"].unshift(
-      "IP-CIDR,192.168.88.0/24,Tailscale-Home,no-resolve",
-      "IP-CIDR,100.64.0.0/10,Tailscale-Home,no-resolve"
+      "IP-CIDR,192.168.88.0/24,🏠 回家,no-resolve",
+      "IP-CIDR,100.64.0.0/10,🏠 回家,no-resolve"
     );
   }
   // ================================================================
