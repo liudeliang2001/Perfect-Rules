@@ -631,6 +631,9 @@ const main = (config) => {
     if (!proxy || !proxy.name) {
       return;
     }
+    if (proxy.name === "Tailscale-Home") {
+      return; // only appears in Homelab group
+    }
     if (/US-VPS/i.test(String(proxy.name))) {
       usVpsNodes.push(proxy.name);
       return;
