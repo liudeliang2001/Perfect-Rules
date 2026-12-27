@@ -915,15 +915,15 @@ const main = (config) => {
     // DIRECT stays as fallback for when at home on Wi-Fi.
     config["proxy-groups"] = config["proxy-groups"] || [];
     config["proxy-groups"].unshift({
-      name: "🏠 回家",
+      name: "Homelab",
       type: "select",
       icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
       proxies: ["Tailscale-Home", "DIRECT"]
     });
     config["rules"] = config["rules"] || [];
     config["rules"].unshift(
-      "IP-CIDR,192.168.88.0/24,🏠 回家,no-resolve",
-      "IP-CIDR,100.64.0.0/10,🏠 回家,no-resolve"
+      "IP-CIDR,192.168.88.0/24,Homelab,no-resolve",
+      "IP-CIDR,100.64.0.0/10,Homelab,no-resolve"
     );
   }
   // ================================================================
