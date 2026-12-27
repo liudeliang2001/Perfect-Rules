@@ -653,7 +653,7 @@ const main = (config) => {
     if (!proxy || !proxy.name) {
       return;
     }
-    if (proxy.name === "Tailscale-Home") {
+    if (proxy.name === "Tailscale-Home" || /^CN-SS-/i.test(String(proxy.name))) {
       return; // only appears in Homelab group
     }
     if (/US-VPS/i.test(String(proxy.name))) {
@@ -957,20 +957,17 @@ const main = (config) => {
   // auth-key there once); this script only wires group + rules when
   // that node exists, so script updates never touch the key.
   // ================================================================
-  if ((config["proxies"] || []).some((p) => p.name === "Tailscale-Home")) {
+  const homelabNodes = (config["proxies"] || [])
+    .map((p) => p && p.name)
+    .filter((name) => name === "Tailscale-Home" || /^CN-SS-/i.test(String(name)));
+  if (homelabNodes.length > 0) {
     config["proxy-groups"] = config["proxy-groups"] || [];
     if (!config["proxy-groups"].some((g) => g.name === "Homelab")) {
       config["proxy-groups"].unshift({
         name: "Homelab",
-        type: "url-test",
-        url: "http://192.168.88.1/",
-        interval: 300,
-        timeout: 5000,
-        tolerance: 50,
-        lazy: true,
-        "max-failed-times": 3,
+        type: "select",
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
-        proxies: ["Tailscale-Home"]
+        proxies: homelabNodes
       });
     }
     config["rules"] = config["rules"] || [];
