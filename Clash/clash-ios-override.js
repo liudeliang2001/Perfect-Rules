@@ -165,7 +165,7 @@ const main = (config) => {
     "国内直连": "China.png",
     "AI": "AI.png",
     "YouTube": "YouTube.png",
-    "Twitter": "Twitter.svg", // [新增] Twitter图标(自有仓库)
+    "Twitter": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/X.png", // iOS客户端不渲染SVG,改用PNG
     "Google": "Google.png",
     "GitHub": "GitHub.png",
     "网络检测": "Network-test.png",
@@ -917,6 +917,7 @@ const main = (config) => {
     config["proxy-groups"].unshift({
       name: "🏠 回家",
       type: "select",
+      icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
       proxies: ["Tailscale-Home", "DIRECT"]
     });
     config["rules"] = config["rules"] || [];
