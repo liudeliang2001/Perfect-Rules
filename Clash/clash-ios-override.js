@@ -892,32 +892,21 @@ const main = (config) => {
     "MATCH,一键代理"
   ];
   // ================================================================
-  // 30.5 Tailscale Homelab (optional)
-  // Fill in your own auth-key below. NEVER commit a real key to a
-  // public repo. While the placeholder is unchanged, node/group/rules
-  // are skipped entirely.
+  // 30.5 Homelab group for a manually added Tailscale node.
+  // Add the node in the app itself (name it "Tailscale-Home", fill the
+  // auth-key there once); this script only wires group + rules when
+  // that node exists, so script updates never touch the key.
   // ================================================================
-  const tailscaleAuthKey = "tskey-auth-xxxx";
-  if (tailscaleAuthKey && !tailscaleAuthKey.endsWith("xxxx")) {
-    config["proxies"] = config["proxies"] || [];
-    config["proxies"].push({
-      name: "Tailscale-Home",
-      type: "tailscale",
-      hostname: "iphone-clash",
-      "auth-key": tailscaleAuthKey,
-      "control-url": "https://controlplane.tailscale.com",
-      ephemeral: false,
-      udp: true,
-      "accept-routes": true,
-      "ip-version": "ipv4-prefer"
-    });
+  if ((config["proxies"] || []).some((p) => p.name === "Tailscale-Home")) {
     config["proxy-groups"] = config["proxy-groups"] || [];
-    config["proxy-groups"].unshift({
-      name: "Homelab",
-      type: "select",
-      icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
-      proxies: ["Tailscale-Home", "DIRECT"]
-    });
+    if (!config["proxy-groups"].some((g) => g.name === "Homelab")) {
+      config["proxy-groups"].unshift({
+        name: "Homelab",
+        type: "select",
+        icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
+        proxies: ["Tailscale-Home", "DIRECT"]
+      });
+    }
     config["rules"] = config["rules"] || [];
     config["rules"].unshift(
       "IP-CIDR,192.168.88.0/24,Homelab,no-resolve",
