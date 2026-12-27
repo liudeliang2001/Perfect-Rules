@@ -28,6 +28,10 @@ const main = (config) => {
   config["keep-alive-interval"] = 30;
   config["keep-alive-idle"] = 30;
   config["disable-keep-alive"] = false;
+  // Allow ICMP through TUN so ping works (app may override TUN settings).
+  config["tun"] = Object.assign({}, config["tun"], {
+    "disable-icmp-forwarding": false
+  });
   // ================================================================
   // 2. Profile
   // ================================================================
