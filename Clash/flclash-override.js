@@ -187,7 +187,7 @@ const main = (config) => {
     "国内直连": "China.png",
     "AI": "AI.png",
     "YouTube": "YouTube.png",
-    "Twitter": "Twitter.svg", // [新增] Twitter图标(自有仓库)
+    "Twitter": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/X.png", // PNG图标,各客户端通用
     "Google": "Google.png",
     "GitHub": "GitHub.png",
     "网络检测": "Network-test.png",
@@ -648,8 +648,16 @@ const main = (config) => {
     "英国": [],
     "其他地区": []
   };
+  const usVpsNodes = [];
   originalProxies.forEach((proxy) => {
     if (!proxy || !proxy.name) {
+      return;
+    }
+    if (proxy.name === "Tailscale-Home") {
+      return; // only appears in Homelab group
+    }
+    if (/US-VPS/i.test(String(proxy.name))) {
+      usVpsNodes.push(proxy.name);
       return;
     }
     const region =
@@ -705,6 +713,31 @@ const main = (config) => {
     }
     regionGroups.push(group);
   });
+  if (usVpsNodes.length > 0) {
+    const usVpsGroup = {
+      "name": "美国VPS",
+      "type": "url-test",
+      "proxies": usVpsNodes,
+      "url":
+        "https://www.gstatic.com/generate_204",
+      "interval": 180,
+      "timeout": 5000,
+      "tolerance": 50,
+      "lazy": true,
+      "max-failed-times": 3,
+      "expected-status": 204
+    };
+    const usVpsIcon = getGroupIcon("美国");
+    if (usVpsIcon) {
+      usVpsGroup["icon"] = usVpsIcon;
+    }
+    const usIndex = regionGroups.findIndex((g) => g.name === "美国");
+    if (usIndex >= 0) {
+      regionGroups.splice(usIndex + 1, 0, usVpsGroup);
+    } else {
+      regionGroups.push(usVpsGroup);
+    }
+  }
   const availableRegions =
     regionGroups.map((group) => {
       return group.name;
@@ -760,8 +793,13 @@ const main = (config) => {
     }
     return group;
   }
+  // AI group: 美国VPS first (stable exit IP for Muse/Meta,
+  // server-side WARP egress), then 美国/日本/新加坡 as fallback.
+  const aiGroup = createBusinessGroup("AI");
+  aiGroup.proxies = ["美国VPS", "美国", "日本", "新加坡"]
+    .filter((name) => availableRegions.includes(name));
     const businessGroups = [
-    createBusinessGroup("AI"),
+    aiGroup,
     createBusinessGroup("YouTube"),
     createBusinessGroup("Twitter"), // [新增] 参照YouTube
     createBusinessGroup("Google"),
@@ -913,6 +951,28 @@ const main = (config) => {
     // --------------------------------------------------------------
     "MATCH,一键代理"
   ];
+  // ================================================================
+  // 30.5 Homelab group for a manually added Tailscale node.
+  // Add the node in the app itself (name it "Tailscale-Home", fill the
+  // auth-key there once); this script only wires group + rules when
+  // that node exists, so script updates never touch the key.
+  // ================================================================
+  if ((config["proxies"] || []).some((p) => p.name === "Tailscale-Home")) {
+    config["proxy-groups"] = config["proxy-groups"] || [];
+    if (!config["proxy-groups"].some((g) => g.name === "Homelab")) {
+      config["proxy-groups"].unshift({
+        name: "Homelab",
+        type: "select",
+        icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
+        proxies: ["Tailscale-Home", "DIRECT"]
+      });
+    }
+    config["rules"] = config["rules"] || [];
+    config["rules"].unshift(
+      "IP-CIDR,192.168.88.0/24,Homelab,no-resolve",
+      "IP-CIDR,100.64.0.0/10,Homelab,no-resolve"
+    );
+  }
   // ================================================================
   // 31. Return generated config
   // ================================================================
