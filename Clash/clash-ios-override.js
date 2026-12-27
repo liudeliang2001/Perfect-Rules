@@ -626,8 +626,13 @@ const main = (config) => {
     "英国": [],
     "其他地区": []
   };
+  const usVpsNodes = [];
   originalProxies.forEach((proxy) => {
     if (!proxy || !proxy.name) {
+      return;
+    }
+    if (/US-VPS/i.test(String(proxy.name))) {
+      usVpsNodes.push(proxy.name);
       return;
     }
     const region =
@@ -683,6 +688,31 @@ const main = (config) => {
     }
     regionGroups.push(group);
   });
+  if (usVpsNodes.length > 0) {
+    const usVpsGroup = {
+      "name": "美国VPS",
+      "type": "url-test",
+      "proxies": usVpsNodes,
+      "url":
+        "https://www.gstatic.com/generate_204",
+      "interval": 180,
+      "timeout": 5000,
+      "tolerance": 50,
+      "lazy": true,
+      "max-failed-times": 3,
+      "expected-status": 204
+    };
+    const usVpsIcon = getGroupIcon("美国");
+    if (usVpsIcon) {
+      usVpsGroup["icon"] = usVpsIcon;
+    }
+    const usIndex = regionGroups.findIndex((g) => g.name === "美国");
+    if (usIndex >= 0) {
+      regionGroups.splice(usIndex + 1, 0, usVpsGroup);
+    } else {
+      regionGroups.push(usVpsGroup);
+    }
+  }
   const availableRegions =
     regionGroups.map((group) => {
       return group.name;
@@ -738,15 +768,11 @@ const main = (config) => {
     }
     return group;
   }
-  // AI group: own VPS nodes first (stable exit IP for Muse/Meta,
-  // server-side WARP egress), region groups kept as fallback.
-  const vpsNodes = originalProxies
-    .map((proxy) => proxy && proxy.name)
-    .filter((name) => name && /US-VPS|racknerd/i.test(name));
+  // AI group: 美国VPS first (stable exit IP for Muse/Meta,
+  // server-side WARP egress), then 美国/日本/新加坡 as fallback.
   const aiGroup = createBusinessGroup("AI");
-  if (vpsNodes.length > 0) {
-    aiGroup.proxies = vpsNodes.concat(availableRegions, ["国内直连"]);
-  }
+  aiGroup.proxies = ["美国VPS", "美国", "日本", "新加坡"]
+    .filter((name) => availableRegions.includes(name));
     const businessGroups = [
     aiGroup,
     createBusinessGroup("YouTube"),
