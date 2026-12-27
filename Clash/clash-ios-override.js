@@ -738,8 +738,17 @@ const main = (config) => {
     }
     return group;
   }
+  // AI group: own VPS nodes first (stable exit IP for Muse/Meta,
+  // server-side WARP egress), region groups kept as fallback.
+  const vpsNodes = originalProxies
+    .map((proxy) => proxy && proxy.name)
+    .filter((name) => name && /US-VPS|racknerd/i.test(name));
+  const aiGroup = createBusinessGroup("AI");
+  if (vpsNodes.length > 0) {
+    aiGroup.proxies = vpsNodes.concat(availableRegions, ["国内直连"]);
+  }
     const businessGroups = [
-    createBusinessGroup("AI"),
+    aiGroup,
     createBusinessGroup("YouTube"),
     createBusinessGroup("Twitter"), // [新增] 参照YouTube
     createBusinessGroup("Google"),
