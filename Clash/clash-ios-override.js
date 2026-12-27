@@ -940,9 +940,15 @@ const main = (config) => {
     if (!config["proxy-groups"].some((g) => g.name === "Homelab")) {
       config["proxy-groups"].unshift({
         name: "Homelab",
-        type: "select",
+        type: "url-test",
+        url: "http://192.168.88.1/",
+        interval: 300,
+        timeout: 5000,
+        tolerance: 50,
+        lazy: true,
+        "max-failed-times": 3,
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
-        proxies: ["Tailscale-Home", "DIRECT"]
+        proxies: ["Tailscale-Home"]
       });
     }
     config["rules"] = config["rules"] || [];
