@@ -649,12 +649,17 @@ const main = (config) => {
     "其他地区": []
   };
   const usVpsNodes = [];
+  const naiveNodes = [];
   originalProxies.forEach((proxy) => {
     if (!proxy || !proxy.name) {
       return;
     }
     if (proxy.name === "Tailscale-Home" || /^CN-SS-/i.test(String(proxy.name))) {
       return; // only appears in Homelab group
+    }
+    if (String(proxy.type || "").toLowerCase() === "naive" || /naive/i.test(String(proxy.name))) {
+      naiveNodes.push(proxy.name); // Naive: 美国VPS group only, never region groups
+      return;
     }
     if (/US-VPS/i.test(String(proxy.name))) {
       usVpsNodes.push(proxy.name);
@@ -713,11 +718,11 @@ const main = (config) => {
     }
     regionGroups.push(group);
   });
-  if (usVpsNodes.length > 0) {
+  if (usVpsNodes.length + naiveNodes.length > 0) {
     const usVpsGroup = {
       "name": "美国VPS",
       "type": "url-test",
-      "proxies": usVpsNodes,
+      "proxies": naiveNodes.concat(usVpsNodes),
       "url":
         "https://www.gstatic.com/generate_204",
       "interval": 180,
