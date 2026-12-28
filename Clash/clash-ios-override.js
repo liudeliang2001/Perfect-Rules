@@ -627,12 +627,17 @@ const main = (config) => {
     "其他地区": []
   };
   const usVpsNodes = [];
+  const naiveNodes = [];
   originalProxies.forEach((proxy) => {
     if (!proxy || !proxy.name) {
       return;
     }
     if (proxy.name === "Tailscale-Home" || /^CN-SS-/i.test(String(proxy.name))) {
       return; // only appears in Homelab group
+    }
+    if (String(proxy.type || "").toLowerCase() === "naive" || /naive/i.test(String(proxy.name))) {
+      naiveNodes.push(proxy.name); // Naive: AI group only, never region/US groups
+      return;
     }
     if (/US-VPS/i.test(String(proxy.name))) {
       usVpsNodes.push(proxy.name);
@@ -774,8 +779,10 @@ const main = (config) => {
   // AI group: 美国VPS first (stable exit IP for Muse/Meta,
   // server-side WARP egress), then 美国/日本/新加坡 as fallback.
   const aiGroup = createBusinessGroup("AI");
-  aiGroup.proxies = ["美国VPS", "美国", "日本", "新加坡"]
-    .filter((name) => availableRegions.includes(name));
+  aiGroup.proxies = naiveNodes.concat(
+    ["美国VPS", "美国", "日本", "新加坡"]
+      .filter((name) => availableRegions.includes(name))
+  );
     const businessGroups = [
     aiGroup,
     createBusinessGroup("YouTube"),
