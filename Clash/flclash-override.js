@@ -187,7 +187,7 @@ const main = (config) => {
     "国内直连": "China.png",
     "AI": "AI.png",
     "YouTube": "YouTube.png",
-    "Twitter": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/X.png", // PNG图标,各客户端通用
+    "Twitter": "Twitter.png", // PNG图标,各客户端通用
     "Google": "Google.png",
     "GitHub": "GitHub.png",
     "网络检测": "Network-test.png",
