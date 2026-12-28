@@ -636,7 +636,7 @@ const main = (config) => {
       return; // only appears in Homelab group
     }
     if (String(proxy.type || "").toLowerCase() === "naive" || /naive/i.test(String(proxy.name))) {
-      naiveNodes.push(proxy.name); // Naive: AI group only, never region/US groups
+      naiveNodes.push(proxy.name); // Naive: 美国VPS group only, never region groups
       return;
     }
     if (/US-VPS/i.test(String(proxy.name))) {
@@ -696,11 +696,11 @@ const main = (config) => {
     }
     regionGroups.push(group);
   });
-  if (usVpsNodes.length > 0) {
+  if (usVpsNodes.length + naiveNodes.length > 0) {
     const usVpsGroup = {
       "name": "美国VPS",
       "type": "url-test",
-      "proxies": usVpsNodes,
+      "proxies": naiveNodes.concat(usVpsNodes),
       "url":
         "https://www.gstatic.com/generate_204",
       "interval": 180,
@@ -779,10 +779,8 @@ const main = (config) => {
   // AI group: 美国VPS first (stable exit IP for Muse/Meta,
   // server-side WARP egress), then 美国/日本/新加坡 as fallback.
   const aiGroup = createBusinessGroup("AI");
-  aiGroup.proxies = naiveNodes.concat(
-    ["美国VPS", "美国", "日本", "新加坡"]
-      .filter((name) => availableRegions.includes(name))
-  );
+  aiGroup.proxies = ["美国VPS", "美国", "日本", "新加坡"]
+    .filter((name) => availableRegions.includes(name));
     const businessGroups = [
     aiGroup,
     createBusinessGroup("YouTube"),
