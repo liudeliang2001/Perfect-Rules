@@ -165,7 +165,7 @@ const main = (config) => {
     "国内直连": "China.png",
     "AI": "AI.png",
     "YouTube": "YouTube.png",
-    "Twitter": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/X.png", // iOS客户端不渲染SVG,改用PNG
+    "Twitter": "Twitter.png", // iOS客户端不渲染SVG,改用PNG
     "Google": "Google.png",
     "GitHub": "GitHub.png",
     "网络检测": "Network-test.png",
