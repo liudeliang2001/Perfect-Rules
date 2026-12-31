@@ -23,8 +23,8 @@ const main = (config) => {
   config["unified-delay"] = true;
   config["tcp-concurrent"] = true;
   config["log-level"] = "error";
-  // Disable IPv6 to prevent IPv4 / IPv6 exit mismatch.
-  config["ipv6"] = false;
+  // IPv6 enabled: CN-SS-V6 node server is AAAA-only (same as iOS variant).
+  config["ipv6"] = true;
   config["allow-lan"] = false;
   config["find-process-mode"] = "strict"; // [优化] 无进程规则时降低开销
   config["keep-alive-interval"] = 30;
@@ -44,7 +44,7 @@ const main = (config) => {
     "enable": true,
     "listen": "0.0.0.0:1053",
     "prefer-h3": false,
-    "ipv6": false,
+    "ipv6": true,
     "enhanced-mode": "fake-ip",
     "fake-ip-range": "198.18.0.1/16", // [优化] 与TUN地址段分离
     "fake-ip-filter": [
