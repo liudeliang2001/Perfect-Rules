@@ -445,7 +445,7 @@ const main = (config) => {
       })
       .map((proxy) => proxy.name);
     group.url =
-      "https://www.gstatic.com/generate_204";
+      "http://www.gstatic.com/generate_204";
     group.interval = 300;
     group.timeout = 5000;
     group.tolerance = 50;
@@ -555,7 +555,7 @@ const main = (config) => {
     "新加坡": [
       /新加坡/i,
       /\bSG\b/i,
-      /SIN/i,
+      /\bSIN\b/i,
       /XSP/i,
       /Singapore/i
     ],
@@ -578,7 +578,6 @@ const main = (config) => {
       /JFK/i,
       /SJC/i,
       /United\s*States/i,
-      /America/i,
       /Los\s*Angeles/i,
       /San\s*Jose/i,
       /New\s*York/i
@@ -592,7 +591,7 @@ const main = (config) => {
     ],
     "英国": [
       /英国/i,
-      /UK/i,
+      /\bUK\b/i,
       /United\s*Kingdom/i,
       /England/i,
       /London/i,
@@ -688,7 +687,7 @@ const main = (config) => {
       "type": "url-test",
       "proxies": nodes,
       "url":
-        "https://www.gstatic.com/generate_204",
+        "http://www.gstatic.com/generate_204",
       "interval": 300,
       "timeout": 5000,
       "tolerance": 50,
@@ -709,7 +708,7 @@ const main = (config) => {
       "type": "url-test",
       "proxies": naiveNodes.concat(usVpsNodes),
       "url":
-        "https://www.gstatic.com/generate_204",
+        "http://www.gstatic.com/generate_204",
       "interval": 180,
       "timeout": 5000,
       "tolerance": 50,
@@ -863,6 +862,13 @@ const main = (config) => {
     // --------------------------------------------------------------
     // Network Test
     // --------------------------------------------------------------
+    "DOMAIN-SUFFIX,liudl.top,DIRECT",
+    "DOMAIN-SUFFIX,liudl.ccwu.cc,DIRECT",
+    "DOMAIN-SUFFIX,clcf.ccwu.cc,DIRECT",
+    "DOMAIN-SUFFIX,clcf.loc.cc,DIRECT",
+    "DOMAIN-SUFFIX,cfs.kdns.fr,DIRECT",
+    "DOMAIN-SUFFIX,emcf.ccwu.cc,DIRECT",
+    "DOMAIN-SUFFIX,liudl.de5.net,DIRECT",
     "RULE-SET,Ads,REJECT", // [新增] 广告直接拦截,不建策略组
     "RULE-SET,NetworkTest,网络检测",
     // --------------------------------------------------------------
