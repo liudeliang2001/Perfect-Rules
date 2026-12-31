@@ -52,6 +52,7 @@ const main = (config) => {
       "+.local",
       "+.localhost",
       "+.home.arpa",
+      "+.ts.net",
       "time.*.com",
       "time.*.gov",
       "pool.ntp.org",
@@ -457,8 +458,14 @@ const main = (config) => {
       return;
     }
     group.type = "url-test";
-    group.proxies =
-      proxyNames.slice();
+    group.proxies = originalProxies
+      .filter((proxy) => {
+        if (!proxy || !proxy.name) return false;
+        if (proxy.name === "Tailscale-Home" || /^CN-SS-/i.test(String(proxy.name))) return false;
+        if (String(proxy.type || "").toLowerCase() === "naive" || /naive/i.test(String(proxy.name))) return false;
+        return true;
+      })
+      .map((proxy) => proxy.name);
     group.url =
       "https://www.gstatic.com/generate_204";
     group.interval = 300;
@@ -977,6 +984,7 @@ const main = (config) => {
     }
     config["rules"] = config["rules"] || [];
     config["rules"].unshift(
+      "DOMAIN-SUFFIX,ts.net,Homelab",
       "IP-CIDR,192.168.88.0/24,Homelab,no-resolve",
       "IP-CIDR,100.64.0.0/10,Homelab,no-resolve"
     );
